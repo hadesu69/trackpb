@@ -1,67 +1,1468 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RF Online — PitBoss Tracker</title>
-<style>
-:root{color-scheme:dark;--bg:#09111a;--panel:#111e2b;--card:#172737;--line:#2a4052;--gold:#f0d18a;--muted:#9aafc2;--green:#55d69a;--amber:#e8b45c}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#142536 0,#09111a 55%);color:#edf3f8;font:14px/1.45 Inter,system-ui,Segoe UI,Arial,sans-serif}.wrap{max-width:1440px;margin:auto;padding:22px}
-header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}h1{font-size:clamp(22px,3vw,32px);letter-spacing:.08em;color:var(--gold);margin:0}.sub{color:var(--muted);font-size:12px;letter-spacing:.12em}.clock{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}.clock strong{display:block;color:#fff;font-size:18px}
-.toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;background:rgba(17,30,43,.9);border:1px solid var(--line);padding:14px;border-radius:14px;margin-bottom:16px}.field{display:flex;flex-direction:column;gap:5px;min-width:180px;flex:1}.field label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
-select,input{background:#0b1621;color:#edf3f8;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;min-height:40px}button{border:0;border-radius:8px;padding:10px 13px;font:600 13px inherit;cursor:pointer}button:hover{filter:brightness(1.12)}button:disabled{opacity:.35;cursor:not-allowed}.secondary{background:#26394b;color:#dce8f2}.primary{background:#236b4c;color:white}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#192b3b,#12202d);border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0;box-shadow:0 7px 20px #0002}.card.ready{border-color:#347b5c;box-shadow:0 0 0 1px #347b5c55}.name-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-height:38px}.name{font-weight:700;color:var(--gold);font-size:14px;line-height:1.3}.map{font-size:11px;font-weight:700;background:#294158;color:#d6e6f4;border:1px solid #3b5b75;border-radius:6px;padding:3px 7px;white-space:nowrap}
-.timer-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0 8px}.timer{font-size:clamp(20px,2vw,26px);font-weight:750;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}.rate{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:4px 6px;white-space:nowrap}.status{font-size:10px;text-transform:uppercase;letter-spacing:.09em;font-weight:800}.status.ready{color:var(--green)}.status.counting{color:var(--amber)}.status.idle{color:var(--muted)}.meta{font-size:11px;color:var(--muted);min-height:17px;margin-bottom:9px;font-variant-numeric:tabular-nums}.actions{display:flex;gap:6px}.actions button{flex:1}.kill{background:#246b4b;color:#fff}.edit{background:#2a4053;color:#dce8f2}.undo{background:#57383d;color:#ffe5e5}.small{padding:7px 9px;font-size:12px}
-.summary{display:flex;justify-content:space-between;align-items:center;margin:12px 2px;color:var(--muted);gap:10px}.summary strong{color:#fff}.note{padding:10px 12px;border-radius:9px;background:#0c1925;color:var(--muted);font-size:12px;margin-top:12px}footer{margin-top:22px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-dialog{background:#122131;color:#edf3f8;border:1px solid var(--line);border-radius:14px;width:min(420px,calc(100% - 28px));padding:20px;box-shadow:0 20px 80px #0009}dialog::backdrop{background:#0009}dialog h2{margin:0 0 6px;color:var(--gold);font-size:18px}dialog p{color:var(--muted);font-size:13px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:36px;border:1px dashed var(--line);border-radius:12px}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.wrap{padding:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{padding:10px}.timer{font-size:19px}.name{font-size:12px}.map{font-size:10px;padding:3px 5px}.actions button{padding:8px 5px;font-size:11px}.toolbar{padding:10px}.field{min-width:135px}}@media(max-width:360px){.grid{grid-template-columns:1fr}}
-</style></head><body><div class="wrap">
-<header><div><h1>PITBOSS TRACKER</h1><div class="sub">RF ONLINE · LOCAL KILL & RESPAWN TRACKER</div></div><div class="clock"><span>DEVICE TIME</span><strong id="deviceClock">--:--:--</strong></div></header>
-<section class="toolbar"><div class="field"><label for="location">Location</label><select id="location"><option value="ALL">ALL LOCATIONS</option><option value="HQ">HQ</option><option value="117">117</option><option value="213">213</option><option value="Elan">Elan</option><option value="BM">BM</option><option value="VC">VC</option></select></div><div class="field"><label for="sort">Sort by respawn time</label><select id="sort"><option value="asc">Shortest first</option><option value="desc">Longest first</option></select></div><button class="secondary" id="modeBtn">Enter EDIT MODE</button><button class="secondary" id="exportBtn">Copy report</button><span id="connectionState" style="font-size:11px;color:var(--muted)">Connecting to Supabase…</span></section>
-<div class="summary"><span id="resultCount"><strong>23</strong> monsters</span><span>Chance is informational only · Timer uses Last Kill</span></div><main class="grid" id="monsterGrid"></main>
-<div class="note">Data tersimpan di browser/perangkat ini. Countdown dihitung dari timestamp Last Kill + durasi respawn, jadi tetap akurat setelah refresh atau browser dibuka kembali selama jam perangkat benar.</div><footer><span>RF Online PitBoss Tracker</span><span id="storageState">Local storage enabled</span></footer></div>
-<dialog id="pinDialog"><h2>EDIT MODE</h2><p>Masukkan PIN untuk mengaktifkan perubahan data.</p><div class="field"><label for="editPinInput">Edit PIN</label><input id="editPinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter PIN"></div><div class="dialog-actions"><button class="secondary" id="cancelPin">Cancel</button><button class="primary" id="confirmPin">Unlock</button></div></dialog>
-<dialog id="editDialog"><h2>Edit Last Kill</h2><p id="editMonsterName">Atur waktu monster terakhir dibunuh.</p><div class="field"><label for="killDate">Waktu kill</label><input id="killDate" type="time" step="1"></div><div class="dialog-actions"><button class="secondary" id="cancelEdit">Cancel</button><button class="primary" id="saveEdit">Save time</button></div></dialog>
-<script>
-const SUPABASE_URL="https://brmpnhrgcrooctwrrpeq.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="sb_publishable_4geGeS0x7p_0u4q-jY5DrA_8Uvw9Slr";
-const API_URL=SUPABASE_URL+"/functions/v1/swift-function";
-const SEED=[
-{id:"rook-snatcher",name:"Rook Snatcher",map:"HQ",hours:4,rate:"Always"},{id:"frenzy-ratmoth",name:"Frenzy Ratmoth",map:"HQ",hours:4,rate:"Always"},{id:"vice-bloc-lunker",name:"Vice Bloc Lunker",map:"HQ",hours:2,rate:"50%"},{id:"argol-drone",name:"Argol Drone",map:"HQ",hours:4,rate:"Always"},
-{id:"argol-wasp",name:"Argol Wasp",map:"213",hours:4,rate:"Always"},{id:"gafmale",name:"Gafmale",map:"213",hours:4,rate:"Always"},{id:"fierce-snatcher-rex",name:"Fierce Snatcher Rex",map:"213",hours:1,rate:"30%"},{id:"brath",name:"Brath",map:"213",hours:2,rate:"50%"},
-{id:"lizard-khan",name:"Lizard Khan",map:"117",hours:2,rate:"50%"},{id:"king-crook",name:"King Crook",map:"117",hours:2,rate:"50%"},{id:"blood-queen-crook",name:"Blood Queen Crook",map:"117",hours:2,rate:"50%"},{id:"brutal-rex",name:"Brutal Rex",map:"117",hours:4,rate:"Always"},{id:"commander-cirusgale",name:"Commander CirusGale",map:"117",hours:1,rate:"50%"},
-{id:"endless-flame-draco",name:"Endless Flame Draco",map:"BM",hours:69,rate:"Always"},{id:"belphegor",name:"Belphegor",map:"VC",hours:2,rate:"50%"},
-{id:"rock-jaw",name:"Rock Jaw",map:"Elan",hours:24,rate:"Always"},{id:"taraven",name:"Taraven",map:"Elan",hours:24,rate:"Always"},{id:"blink",name:"Blink",map:"Elan",hours:24,rate:"Always"},{id:"calliana-queen",name:"Calliana Queen",map:"Elan",hours:24,rate:"Always"},{id:"dagon",name:"Dagon",map:"Elan",hours:96,rate:"Always"},{id:"soul-sinder",name:"Soul Sinder",map:"Elan",hours:24,rate:"Always"},{id:"dagan",name:"Dagan",map:"Elan",hours:96,rate:"Always"},{id:"dagnue",name:"Dagnue",map:"Elan",hours:96,rate:"Always"}];
-let state={},editingId=null,editPin=null,editMode=false;
-const $=id=>document.getElementById(id),grid=$("monsterGrid");
-function setConnection(message,ok=false){const el=$("connectionState");el.textContent=message;el.style.color=ok?"var(--green)":"var(--amber)";$ ("storageState").textContent=message}
-async function api(action,extra={}){
- const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action,...extra})});
- let result={};try{result=await response.json()}catch(e){}
- if(!response.ok||result.error)throw new Error(result.error||`HTTP ${response.status}`);
- return result;
-}
-async function loadState(showStatus=true){try{const result=await api("get_state");const fresh={};for(const row of (result.data||[])){if(row.last_kill)fresh[row.boss_id]={lastKill:Number(row.last_kill),previous:Number(row.previous_last_kill)||null};}state=fresh;if(showStatus)setConnection("Supabase connected · synced",true);render();return true;}catch(e){if(showStatus)setConnection("Connection error: "+e.message);return false;}}
-function pad(n){return String(n).padStart(2,"0")}function dateTime(ts){return new Date(ts).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})}
-function duration(ms){let s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400);s%=86400;let h=Math.floor(s/3600);s%=3600;let m=Math.floor(s/60);s%=60;return d?`${d}d ${pad(h)}:${pad(m)}:${pad(s)}`:`${pad(h)}:${pad(m)}:${pad(s)}`}
-function nextTime(b){return state[b.id]?.lastKill?state[b.id].lastKill+b.hours*3600000:null}
-function card(b,now){const rec=state[b.id]||{},next=nextTime(b),remaining=next?next-now:null,ready=next!==null&&remaining<=0;const el=document.createElement("article");el.className="card "+(ready?"ready":next?"tracking":"");
- const nr=document.createElement("div");nr.className="name-row";const name=document.createElement("div");name.className="name";name.textContent=b.name;const map=document.createElement("span");map.className="map";map.textContent=b.map;nr.append(name,map);
- const tr=document.createElement("div");tr.className="timer-row";const timer=document.createElement("div");timer.className="timer";timer.textContent=next?(ready?"READY":duration(remaining)):"--:--:--";const rate=document.createElement("span");rate.className="rate";rate.textContent=b.rate;tr.append(timer,rate);
- const st=document.createElement("div");st.className="status "+(ready?"ready":next?"counting":"idle");st.textContent=ready?"SPAWN TIME REACHED":next?"COUNTING":"NOT TRACKED";const meta=document.createElement("div");meta.className="meta";meta.textContent=next?`Last kill · ${dateTime(rec.lastKill)}`:"No kill recorded yet";
- const actions=document.createElement("div");actions.className="actions";const kill=document.createElement("button");kill.className="kill";kill.textContent="KILL";kill.disabled=!editMode;kill.onclick=()=>recordKill(b.id);const edit=document.createElement("button");edit.className="edit small";edit.textContent="Edit";edit.disabled=!editMode||!next;edit.onclick=()=>openEdit(b);const undo=document.createElement("button");undo.className="undo small";undo.textContent="Undo";undo.disabled=!editMode||!rec.lastKill;undo.onclick=()=>undoKill(b.id);actions.append(kill,edit,undo);el.append(nr,tr,st,meta,actions);return el}
-function render(){const now=Date.now(),loc=$("location").value,sort=$("sort").value;let data=SEED.filter(b=>loc==="ALL"||b.map===loc);data.sort((a,b)=>sort==="asc"?a.hours-b.hours:b.hours-a.hours);grid.replaceChildren(...data.map(b=>card(b,now)));$("resultCount").innerHTML=`<strong>${data.length}</strong> monsters`;$("modeBtn").textContent=editMode?"LOCK EDIT MODE":"Enter EDIT MODE";}
-async function recordKill(id){if(!editMode||!editPin)return;try{await api("record_kill",{boss_id:id,pin:editPin});await loadState();}catch(e){alert("Gagal menyimpan KILL: "+e.message);if(e.message.toLowerCase().includes("pin"))lockEditMode();}}
-async function undoKill(id){if(!editMode||!editPin)return;try{await api("undo_kill",{boss_id:id,pin:editPin});await loadState();}catch(e){alert("Gagal Undo: "+e.message);if(e.message.toLowerCase().includes("pin"))lockEditMode();}}
-function toLocalInput(ts){const d=new Date(ts);return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`}
-function openEdit(b){if(!editMode)return;editingId=b.id;$("editMonsterName").textContent=b.name+" — masukkan waktu terakhir kill.";$("killDate").value=toLocalInput(state[b.id].lastKill);$("editDialog").showModal()}
-$("cancelEdit").onclick=()=>$("editDialog").close();$("saveEdit").onclick=async()=>{const value=$("killDate").value,old=state[editingId]||{};if(!value){alert("Waktu kill tidak valid.");return}const d=new Date(old.lastKill||Date.now()),parts=value.split(":").map(Number);d.setHours(parts[0],parts[1],parts[2]||0,0);const ts=d.getTime();if(!Number.isFinite(ts)){alert("Waktu kill tidak valid.");return}try{await api("edit_kill",{boss_id:editingId,last_kill:ts,pin:editPin});$("editDialog").close();await loadState();}catch(e){alert("Gagal mengubah Last Kill: "+e.message);}};
-function lockEditMode(){editMode=false;editPin=null;render();setConnection("VIEW ONLY · read access",true)}
-$("modeBtn").onclick=()=>{if(editMode){lockEditMode();return}$("editPinInput").value="";$("pinDialog").showModal();$("editPinInput").focus()};
-$("cancelPin").onclick=()=>$("pinDialog").close();
-$("confirmPin").onclick=async()=>{const pin=$("editPinInput").value;if(!pin){alert("Masukkan PIN terlebih dahulu.");return}try{ // Validate PIN with a harmless, valid action is not possible without changing data.
- const probe=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action:"validate_pin",pin})});
- const data=await probe.json();if(!probe.ok||data.error)throw new Error(data.error||"PIN tidak valid");
- editPin=pin;editMode=true;$("pinDialog").close();render();setConnection("EDIT MODE active · changes sync to Supabase",true);
- }catch(e){alert("PIN belum dapat diverifikasi: "+e.message+". Pastikan Edge Function sudah di-update dan di-deploy.");}};
-$("location").onchange=render;$("sort").onchange=render;function updateClock(){const d=new Date();$("deviceClock").textContent=d.toLocaleTimeString("id-ID",{hour12:false})}
-function makeReport(){const rows=SEED.filter(b=>state[b.id]?.lastKill).map(b=>`${b.name} [${b.map}] - ${dateTime(state[b.id].lastKill)}`);return ["RF ONLINE - PITBOSS REPORT",`Total tercatat: ${rows.length} monster`,"",...(rows.length?rows:["Belum ada kill yang tercatat."])].join("\n")}
-$("exportBtn").onclick=async()=>{const report=makeReport();try{if(!navigator.clipboard?.writeText)throw new Error("Clipboard API tidak tersedia");await navigator.clipboard.writeText(report);const btn=$("exportBtn");btn.textContent="Copied!";setTimeout(()=>btn.textContent="Copy report",1600)}catch(err){let box=$("copyFallback");if(!box){box=document.createElement("textarea");box.id="copyFallback";box.readOnly=true;box.rows=8;box.style.cssText="width:100%;margin-top:10px;background:#0b1621;color:#edf3f8;border:1px solid #2a4052;border-radius:8px;padding:10px;font:12px/1.5 monospace";$("exportBtn").parentElement.insertAdjacentElement("afterend",box)}box.value=report;box.focus();box.select();alert("Browser memblokir akses clipboard. Teks laporan sudah dipilih; tekan Ctrl+C (atau Copy) lalu paste ke WhatsApp.")}};
-loadState();updateClock();setInterval(()=>{updateClock();render()},1000);setInterval(()=>loadState(false),5000);
-</script></body></html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RF Online — PitBoss Tracker</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070d14;
+      --bg-elevated: #0d1722;
+      --panel: rgba(15, 27, 40, 0.86);
+      --card: linear-gradient(155deg, rgba(24, 41, 59, 0.94), rgba(13, 24, 36, 0.96));
+      --line: rgba(74, 108, 138, 0.34);
+      --line-strong: rgba(114, 159, 198, 0.48);
+      --text: #eef4fa;
+      --muted: #8fa6bc;
+      --gold: #f4d484;
+      --gold-soft: rgba(244, 212, 132, 0.14);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --red: #fb7185;
+      --red-soft: rgba(251, 113, 133, 0.14);
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(800px 380px at 85% -15%, rgba(244, 212, 132, 0.12), transparent 60%),
+        linear-gradient(180deg, #0b1520 0%, #070d14 48%, #05090e 100%);
+      color: var(--text);
+      font: 14px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    .wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 22px 20px 36px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding: 18px 20px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(20, 35, 51, 0.92), rgba(11, 20, 31, 0.92));
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, rgba(244, 212, 132, 0.24), rgba(244, 212, 132, 0.06));
+      border: 1px solid rgba(244, 212, 132, 0.42);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 2.8vw, 29px);
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      line-height: 1.15;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(9, 17, 26, 0.8);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .conn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+      flex-shrink: 0;
+    }
+
+    .conn-pill.ok {
+      color: #d7fbe5;
+      border-color: rgba(74, 222, 128, 0.35);
+      background: rgba(20, 62, 41, 0.38);
+    }
+
+    .conn-pill.ok .conn-dot {
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: pulseDot 2.2s infinite;
+    }
+
+    .conn-pill.edit {
+      color: #d8f2ff;
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(14, 52, 77, 0.48);
+    }
+
+    .conn-pill.edit .conn-dot {
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      animation: pulseDot 1.4s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.82); }
+    }
+
+    .clock {
+      text-align: right;
+      padding-left: 14px;
+      border-left: 1px solid var(--line);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock span {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .clock strong {
+      display: block;
+      color: #fff;
+      font-size: 18px;
+      letter-spacing: 0.03em;
+    }
+
+    /* KPI Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 21px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+    }
+
+    .stat.ready .stat-val { color: var(--green); }
+    .stat.soon .stat-val { color: var(--amber); }
+    .stat.counting .stat-val { color: var(--cyan); }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .toolbar-row {
+      display: flex;
+      gap: 10px;
+      align-items: end;
+      flex-wrap: wrap;
+    }
+
+    .map-pills {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      background: rgba(9, 17, 26, 0.72);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: 0.16s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+
+    .pill.active {
+      background: var(--gold-soft);
+      border-color: rgba(244, 212, 132, 0.65);
+      color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(244, 212, 132, 0.18);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 170px;
+      flex: 1;
+    }
+
+    .field label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+    }
+
+    select, input {
+      background: #09131e;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font: inherit;
+      min-height: 40px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    select:focus, input:focus {
+      border-color: rgba(244, 212, 132, 0.7);
+      box-shadow: 0 0 0 3px rgba(244, 212, 132, 0.12);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font: 600 13px inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover:not(:disabled) { filter: brightness(1.12); }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .secondary {
+      background: #1d3145;
+      border-color: rgba(114, 159, 198, 0.25);
+      color: #dce9f5;
+    }
+
+    .secondary.active-toggle {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #bae6fd;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #257a55, #1b5c3f);
+      border-color: rgba(74, 222, 128, 0.35);
+      color: #fff;
+    }
+
+    .edit-unlocked {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #fff;
+    }
+
+    /* Summary Bar */
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 4px 2px 12px;
+      color: var(--muted);
+      font-size: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .summary strong { color: #fff; }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px;
+      min-width: 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.26);
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: rgba(143, 166, 188, 0.25);
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+    }
+
+    .card.counting::before {
+      background: linear-gradient(90deg, var(--cyan), #60a5fa);
+    }
+
+    .card.soon {
+      border-color: rgba(245, 158, 11, 0.55);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2), 0 10px 26px rgba(245, 158, 11, 0.08);
+    }
+
+    .card.soon::before {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+
+    .card.ready {
+      border-color: rgba(74, 222, 128, 0.62);
+      box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.25), 0 12px 30px rgba(34, 197, 94, 0.14);
+      background: linear-gradient(155deg, rgba(20, 52, 42, 0.94), rgba(11, 26, 24, 0.96));
+    }
+
+    .card.ready::before {
+      background: linear-gradient(90deg, #22c55e, #4ade80, #86efac);
+    }
+
+    .name-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 40px;
+    }
+
+    .name {
+      font-weight: 750;
+      color: var(--gold);
+      font-size: 15px;
+      line-height: 1.3;
+    }
+
+    .badges {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .map {
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 7px;
+      padding: 3px 8px;
+      letter-spacing: 0.05em;
+      border: 1px solid transparent;
+    }
+
+    .map-HQ { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+    .map-117 { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.35); }
+    .map-213 { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    .map-Elan { background: rgba(74, 222, 128, 0.14); color: #86efac; border-color: rgba(74, 222, 128, 0.32); }
+    .map-BM { background: rgba(251, 113, 133, 0.16); color: #fda4af; border-color: rgba(251, 113, 133, 0.36); }
+    .map-VC { background: rgba(249, 115, 22, 0.18); color: #fdba74; border-color: rgba(249, 115, 22, 0.38); }
+
+    .timer-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 10px 0 8px;
+    }
+
+    .timer {
+      font-size: clamp(22px, 2.2vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .card.ready .timer {
+      color: var(--green);
+      text-shadow: 0 0 18px rgba(74, 222, 128, 0.32);
+    }
+
+    .card.soon .timer {
+      color: #fbbf24;
+    }
+
+    .rate-box {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .rate {
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(8, 15, 23, 0.7);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 3px 7px;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      margin-bottom: 9px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), #60a5fa);
+      transition: width 0.4s ease;
+    }
+
+    .card.soon .progress-fill {
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+    }
+
+    .card.ready .progress-fill {
+      width: 100%;
+      background: linear-gradient(90deg, #22c55e, #86efac);
+    }
+
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .status {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 800;
+    }
+
+    .status.ready { color: var(--green); }
+    .status.soon { color: #fbbf24; }
+    .status.counting { color: var(--cyan); }
+    .status.idle { color: var(--muted); }
+
+    .overdue {
+      font-size: 11px;
+      color: #86efac;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .meta {
+      font-size: 11px;
+      color: var(--muted);
+      min-height: 34px;
+      margin-bottom: 11px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+    }
+
+    .meta b {
+      color: #d7e5f3;
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      gap: 7px;
+    }
+
+    .actions button { flex: 1; }
+    .kill {
+      background: linear-gradient(135deg, #237450, #1b5a3d);
+      border-color: rgba(74, 222, 128, 0.25);
+      color: #fff;
+    }
+    .edit {
+      background: #23384b;
+      border-color: rgba(114, 159, 198, 0.25);
+      color: #dce8f2;
+    }
+    .undo {
+      background: #4e2f37;
+      border-color: rgba(251, 113, 133, 0.25);
+      color: #ffe4e8;
+    }
+    .small {
+      padding: 8px 9px;
+      font-size: 12px;
+      flex: 0.72;
+    }
+
+    .note {
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: rgba(11, 22, 34, 0.85);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 16px;
+    }
+
+    footer {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Dialogs */
+    dialog {
+      background: #101e2c;
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      width: min(440px, calc(100% - 28px));
+      padding: 22px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
+    }
+
+    dialog::backdrop {
+      background: rgba(3, 7, 12, 0.76);
+      backdrop-filter: blur(4px);
+    }
+
+    dialog h2 {
+      margin: 0 0 6px;
+      color: var(--gold);
+      font-size: 18px;
+    }
+
+    dialog p {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 14px;
+    }
+
+    .quick-adjust {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .quick-adjust button {
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 20px;
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      background: rgba(11, 20, 30, 0.45);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 99;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: min(360px, calc(100vw - 36px));
+    }
+
+    .toast {
+      background: rgba(15, 29, 43, 0.96);
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      animation: slideIn 0.2s ease;
+    }
+
+    .toast.ok { border-color: rgba(74, 222, 128, 0.55); }
+    .toast.err { border-color: rgba(251, 113, 133, 0.65); color: #ffe4e8; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .wrap { padding: 12px 12px 28px; }
+      .topbar { padding: 14px; }
+      .clock { border-left: 0; padding-left: 0; text-align: left; }
+      .grid { grid-template-columns: 1fr; gap: 10px; }
+      .toolbar { padding: 12px; }
+      .field { min-width: 100%; }
+      .btn-group { width: 100%; }
+      .btn-group button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">PB</div>
+        <div>
+          <h1>PITBOSS TRACKER</h1>
+          <div class="sub">RF ONLINE &middot; LIVE SUPABASE SYNC</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div id="connPill" class="conn-pill">
+          <span class="conn-dot"></span>
+          <span id="connectionState">Connecting to Supabase…</span>
+        </div>
+        <div class="clock">
+          <span>DEVICE TIME</span>
+          <strong id="deviceClock">--:--:--</strong>
+        </div>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="Ringkasan Status">
+      <div class="stat">
+        <div>
+          <div class="stat-label">Displayed</div>
+          <div class="stat-val" id="statTotal">23</div>
+        </div>
+      </div>
+      <div class="stat ready">
+        <div>
+          <div class="stat-label">Ready Spawn</div>
+          <div class="stat-val" id="statReady">0</div>
+        </div>
+      </div>
+      <div class="stat soon">
+        <div>
+          <div class="stat-label">Soon (&lt; 15m)</div>
+          <div class="stat-val" id="statSoon">0</div>
+        </div>
+      </div>
+      <div class="stat counting">
+        <div>
+          <div class="stat-label">Counting</div>
+          <div class="stat-val" id="statCounting">0</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="map-pills" id="mapPills" role="tablist" aria-label="Filter Lokasi"></div>
+
+      <div class="toolbar-row">
+        <div class="field">
+          <label for="searchInput">Search Monster</label>
+          <input id="searchInput" type="search" placeholder="Cari nama PitBoss…">
+        </div>
+
+        <div class="field">
+          <label for="sort">Sort by</label>
+          <select id="sort">
+            <option value="soonest">Ready &amp; paling cepat spawn</option>
+            <option value="asc">Durasi respawn tersingkat</option>
+            <option value="desc">Durasi respawn terlama</option>
+            <option value="name">Nama (A - Z)</option>
+          </select>
+        </div>
+
+        <div class="btn-group">
+          <button class="secondary" id="soundBtn" type="button" title="Bunyikan notifikasi saat PitBoss READY">Sound: OFF</button>
+          <button class="secondary" id="refreshBtn" type="button">Sync</button>
+          <button class="secondary" id="modeBtn" type="button">Enter EDIT MODE</button>
+          <button class="secondary" id="exportBtn" type="button">Copy report</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="summary">
+      <span id="resultCount"><strong>23</strong> monsters</span>
+      <span>Chance bersifat informasi &middot; Auto-sync tiap 5 detik</span>
+    </div>
+
+    <main class="grid" id="monsterGrid"></main>
+
+    <div class="note">
+      Data tersimpan terpusat di <strong>Supabase</strong> dan disinkronkan otomatis setiap 5 detik. Untuk mencatat <strong>KILL</strong>, mengedit waktu, atau <strong>Undo</strong>, aktifkan <strong>EDIT MODE</strong> menggunakan PIN.
+    </div>
+
+    <footer>
+      <span>RF Online PitBoss Tracker</span>
+      <span id="storageState">Connecting to Supabase…</span>
+    </footer>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <dialog id="pinDialog">
+    <form method="dialog" id="pinForm">
+      <h2>EDIT MODE</h2>
+      <p>Masukkan PIN untuk mengaktifkan perubahan data ke Supabase.</p>
+      <div class="field">
+        <label for="editPinInput">Edit PIN</label>
+        <input id="editPinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Masukkan PIN">
+      </div>
+      <div class="dialog-actions">
+        <button class="secondary" id="cancelPin" type="button">Cancel</button>
+        <button class="primary" id="confirmPin" type="submit">Unlock</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="editDialog">
+    <form method="dialog" id="editForm">
+      <h2>Edit Last Kill</h2>
+      <p id="editMonsterName">Atur tanggal &amp; waktu monster terakhir dibunuh.</p>
+      <div class="field">
+        <label for="killDate">Tanggal &amp; Waktu Kill</label>
+        <input id="killDate" type="datetime-local" step="1">
+      </div>
+      <div class="quick-adjust">
+        <button class="secondary" type="button" data-offset="-300000">-5 menit</button>
+        <button class="secondary" type="button" data-offset="-60000">-1 menit</button>
+        <button class="secondary" type="button" data-offset="60000">+1 menit</button>
+        <button class="secondary" type="button" id="setNowBtn">Sekarang</button>
+      </div>
+      <div class="dialog-actions">
+        <button class="secondary" id="cancelEdit" type="button">Cancel</button>
+        <button class="primary" id="saveEdit" type="submit">Save time</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const SUPABASE_URL = "https://brmpnhrgcrooctwrrpeq.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4geGeS0x7p_0u4q-jY5DrA_8Uvw9Slr";
+    const API_URL = SUPABASE_URL + "/functions/v1/swift-function";
+
+    const SOON_THRESHOLD_MS = 15 * 60 * 1000;
+    const MAPS = ["ALL", "HQ", "117", "213", "Elan", "BM", "VC"];
+
+    const SEED = [
+      { id: "rook-snatcher", name: "Rook Snatcher", map: "HQ", hours: 4, rate: "Always" },
+      { id: "frenzy-ratmoth", name: "Frenzy Ratmoth", map: "HQ", hours: 4, rate: "Always" },
+      { id: "vice-bloc-lunker", name: "Vice Bloc Lunker", map: "HQ", hours: 2, rate: "50%" },
+      { id: "argol-drone", name: "Argol Drone", map: "HQ", hours: 4, rate: "Always" },
+      { id: "argol-wasp", name: "Argol Wasp", map: "213", hours: 4, rate: "Always" },
+      { id: "gafmale", name: "Gafmale", map: "213", hours: 4, rate: "Always" },
+      { id: "fierce-snatcher-rex", name: "Fierce Snatcher Rex", map: "213", hours: 1, rate: "30%" },
+      { id: "brath", name: "Brath", map: "213", hours: 2, rate: "50%" },
+      { id: "lizard-khan", name: "Lizard Khan", map: "117", hours: 2, rate: "50%" },
+      { id: "king-crook", name: "King Crook", map: "117", hours: 2, rate: "50%" },
+      { id: "blood-queen-crook", name: "Blood Queen Crook", map: "117", hours: 2, rate: "50%" },
+      { id: "brutal-rex", name: "Brutal Rex", map: "117", hours: 4, rate: "Always" },
+      { id: "commander-cirusgale", name: "Commander CirusGale", map: "117", hours: 1, rate: "50%" },
+      { id: "endless-flame-draco", name: "Endless Flame Draco", map: "BM", hours: 69, rate: "Always" },
+      { id: "belphegor", name: "Belphegor", map: "VC", hours: 2, rate: "50%" },
+      { id: "rock-jaw", name: "Rock Jaw", map: "Elan", hours: 24, rate: "Always" },
+      { id: "taraven", name: "Taraven", map: "Elan", hours: 24, rate: "Always" },
+      { id: "blink", name: "Blink", map: "Elan", hours: 24, rate: "Always" },
+      { id: "calliana-queen", name: "Calliana Queen", map: "Elan", hours: 24, rate: "Always" },
+      { id: "dagon", name: "Dagon", map: "Elan", hours: 96, rate: "Always" },
+      { id: "soul-sinder", name: "Soul Sinder", map: "Elan", hours: 24, rate: "Always" },
+      { id: "dagan", name: "Dagan", map: "Elan", hours: 96, rate: "Always" },
+      { id: "dagnue", name: "Dagnue", map: "Elan", hours: 96, rate: "Always" }
+    ];
+
+    let state = {};
+    let editingId = null;
+    let editPin = null;
+    let editMode = false;
+    let selectedMap = readPref("rfpb_map", "ALL");
+    let soundEnabled = readPref("rfpb_sound", "0") === "1";
+    let pendingIds = new Set();
+    let knownReadyIds = new Set();
+    let firstLoadDone = false;
+
+    const $ = id => document.getElementById(id);
+    const grid = $("monsterGrid");
+
+    function readPref(key, fallback) {
+      try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+    }
+
+    function writePref(key, value) {
+      try { localStorage.setItem(key, value); } catch {}
+    }
+
+    function toast(message, type = "ok") {
+      const box = document.createElement("div");
+      box.className = "toast " + type;
+      box.textContent = message;
+      $("toastWrap").appendChild(box);
+      setTimeout(() => box.remove(), 3400);
+    }
+
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + idx * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.14);
+          osc.stop(ctx.currentTime + idx * 0.14 + 0.26);
+        });
+      } catch {}
+    }
+
+    function setConnection(message, mode = "warn") {
+      $("connectionState").textContent = message;
+      $("storageState").textContent = message;
+      const pill = $("connPill");
+      pill.classList.remove("ok", "edit");
+      if (mode === "ok") pill.classList.add("ok");
+      if (mode === "edit") pill.classList.add("edit");
+    }
+
+    async function api(action, extra = {}) {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY
+        },
+        body: JSON.stringify({ action, ...extra })
+      });
+      let result = {};
+      try { result = await response.json(); } catch {}
+      if (!response.ok || result.error) {
+        throw new Error(result.error || `HTTP ${response.status}`);
+      }
+      return result;
+    }
+
+    async function loadState(showStatus = true) {
+      try {
+        const result = await api("get_state");
+        const fresh = {};
+        for (const row of (result.data || [])) {
+          if (row.last_kill) {
+            fresh[row.boss_id] = {
+              lastKill: Number(row.last_kill),
+              previous: Number(row.previous_last_kill) || null
+            };
+          }
+        }
+        state = fresh;
+        const now = Date.now();
+        if (!firstLoadDone) {
+          knownReadyIds = new Set(
+            SEED.filter(b => {
+              const next = nextTime(b);
+              return next !== null && next - now <= 0;
+            }).map(b => b.id)
+          );
+          firstLoadDone = true;
+        }
+        if (showStatus) {
+          setConnection(
+            editMode ? "EDIT MODE active · synced" : "Supabase connected · synced",
+            editMode ? "edit" : "ok"
+          );
+        }
+        render();
+        return true;
+      } catch (e) {
+        if (showStatus) setConnection("Connection error: " + e.message, "warn");
+        return false;
+      }
+    }
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+
+    function formatStamp(ts) {
+      const d = new Date(ts);
+      const now = new Date();
+      const sameDay = d.toDateString() === now.toDateString();
+      const time = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      if (sameDay) return time;
+      const date = d.toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
+      return `${date} ${time}`;
+    }
+
+    function duration(ms) {
+      let s = Math.max(0, Math.floor(ms / 1000));
+      const d = Math.floor(s / 86400); s %= 86400;
+      const h = Math.floor(s / 3600); s %= 3600;
+      const m = Math.floor(s / 60); s %= 60;
+      return d ? `${d}d ${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+
+    function nextTime(b) {
+      return state[b.id]?.lastKill ? state[b.id].lastKill + b.hours * 3600000 : null;
+    }
+
+    function renderMapPills() {
+      const container = $("mapPills");
+      const buttons = MAPS.map(map => {
+        const count = map === "ALL" ? SEED.length : SEED.filter(b => b.map === map).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill" + (selectedMap === map ? " active" : "");
+        btn.textContent = `${map === "ALL" ? "ALL MAPS" : map} (${count})`;
+        btn.onclick = () => {
+          selectedMap = map;
+          writePref("rfpb_map", map);
+          renderMapPills();
+          render();
+        };
+        return btn;
+      });
+      container.replaceChildren(...buttons);
+    }
+
+    function checkReadyNotifications(now) {
+      if (!firstLoadDone) return;
+      for (const b of SEED) {
+        const next = nextTime(b);
+        const isReady = next !== null && next - now <= 0;
+        if (isReady && !knownReadyIds.has(b.id)) {
+          knownReadyIds.add(b.id);
+          playChime();
+          toast(`${b.name} (${b.map}) sudah READY!`, "ok");
+        } else if (!isReady) {
+          knownReadyIds.delete(b.id);
+        }
+      }
+    }
+
+    function card(b, now) {
+      const rec = state[b.id] || {};
+      const next = nextTime(b);
+      const totalMs = b.hours * 3600000;
+      const remaining = next !== null ? next - now : null;
+      const ready = next !== null && remaining <= 0;
+      const soon = next !== null && remaining > 0 && remaining <= SOON_THRESHOLD_MS;
+      const busy = pendingIds.has(b.id);
+
+      const stateClass = ready ? "ready" : soon ? "soon" : next ? "counting" : "";
+      const el = document.createElement("article");
+      el.className = "card " + stateClass;
+
+      // Top row
+      const nr = document.createElement("div");
+      nr.className = "name-row";
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = b.name;
+      const badges = document.createElement("div");
+      badges.className = "badges";
+      const map = document.createElement("span");
+      map.className = `map map-${b.map}`;
+      map.textContent = b.map;
+      badges.append(map);
+      nr.append(name, badges);
+
+      // Timer row
+      const tr = document.createElement("div");
+      tr.className = "timer-row";
+      const timer = document.createElement("div");
+      timer.className = "timer";
+      timer.textContent = next !== null ? (ready ? "READY!" : duration(remaining)) : "--:--:--";
+
+      const rateBox = document.createElement("div");
+      rateBox.className = "rate-box";
+      const durBadge = document.createElement("span");
+      durBadge.className = "rate";
+      durBadge.textContent = `${b.hours}h`;
+      const rate = document.createElement("span");
+      rate.className = "rate";
+      rate.textContent = b.rate;
+      rateBox.append(durBadge, rate);
+      tr.append(timer, rateBox);
+
+      // Progress bar
+      const track = document.createElement("div");
+      track.className = "progress-track";
+      const fill = document.createElement("div");
+      fill.className = "progress-fill";
+      if (next !== null) {
+        const pct = ready ? 100 : Math.min(100, Math.max(0, ((totalMs - remaining) / totalMs) * 100));
+        fill.style.width = `${pct.toFixed(1)}%`;
+      }
+      track.append(fill);
+
+      // Status line
+      const statusLine = document.createElement("div");
+      statusLine.className = "status-line";
+      const st = document.createElement("div");
+      st.className = "status " + (ready ? "ready" : soon ? "soon" : next ? "counting" : "idle");
+      st.textContent = ready
+        ? "SPAWN TIME REACHED"
+        : soon
+        ? "SPAWNING SOON"
+        : next
+        ? "COUNTING DOWN"
+        : "NOT TRACKED";
+      statusLine.append(st);
+
+      if (ready && remaining < 0) {
+        const overdue = document.createElement("span");
+        overdue.className = "overdue";
+        overdue.textContent = `+${duration(-remaining)}`;
+        statusLine.append(overdue);
+      }
+
+      // Meta
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      if (next !== null) {
+        const line1 = document.createElement("div");
+        line1.append("Last kill: ");
+        const b1 = document.createElement("b");
+        b1.textContent = formatStamp(rec.lastKill);
+        line1.append(b1);
+
+        const line2 = document.createElement("div");
+        line2.append("Est. spawn: ");
+        const b2 = document.createElement("b");
+        b2.textContent = formatStamp(next);
+        line2.append(b2);
+
+        meta.append(line1, line2);
+      } else {
+        meta.textContent = "Belum ada data kill tercatat";
+      }
+
+      // Actions
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const kill = document.createElement("button");
+      kill.type = "button";
+      kill.className = "kill";
+      kill.textContent = busy ? "Saving…" : "KILL";
+      kill.disabled = !editMode || busy;
+      kill.onclick = () => recordKill(b.id, b.name);
+
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "edit small";
+      edit.textContent = "Edit";
+      edit.disabled = !editMode || next === null || busy;
+      edit.onclick = () => openEdit(b);
+
+      const undo = document.createElement("button");
+      undo.type = "button";
+      undo.className = "undo small";
+      undo.textContent = "Undo";
+      undo.disabled = !editMode || !rec.lastKill || busy;
+      undo.onclick = () => undoKill(b.id, b.name);
+
+      actions.append(kill, edit, undo);
+      el.append(nr, tr, track, statusLine, meta, actions);
+      return el;
+    }
+
+    function sortBosses(list, mode, now) {
+      return [...list].sort((a, b) => {
+        if (mode === "asc") return a.hours - b.hours || a.name.localeCompare(b.name);
+        if (mode === "desc") return b.hours - a.hours || a.name.localeCompare(b.name);
+        if (mode === "name") return a.name.localeCompare(b.name);
+
+        // "soonest": Ready first, then shortest remaining, then untracked
+        const na = nextTime(a), nb = nextTime(b);
+        if (na === null && nb === null) return a.hours - b.hours || a.name.localeCompare(b.name);
+        if (na === null) return 1;
+        if (nb === null) return -1;
+        const ra = na - now, rb = nb - now;
+        const aReady = ra <= 0, bReady = rb <= 0;
+        if (aReady && !bReady) return -1;
+        if (!aReady && bReady) return 1;
+        return ra - rb;
+      });
+    }
+
+    function render() {
+      const now = Date.now();
+      checkReadyNotifications(now);
+
+      const query = $("searchInput").value.trim().toLowerCase();
+      const sortMode = $("sort").value;
+
+      const filtered = SEED.filter(b => {
+        const matchMap = selectedMap === "ALL" || b.map === selectedMap;
+        const matchQuery = !query || b.name.toLowerCase().includes(query) || b.map.toLowerCase().includes(query);
+        return matchMap && matchQuery;
+      });
+
+      const sorted = sortBosses(filtered, sortMode, now);
+
+      let readyCount = 0, soonCount = 0, countingCount = 0;
+      for (const b of filtered) {
+        const next = nextTime(b);
+        if (next === null) continue;
+        const rem = next - now;
+        if (rem <= 0) readyCount++;
+        else if (rem <= SOON_THRESHOLD_MS) soonCount++;
+        else countingCount++;
+      }
+
+      $("statTotal").textContent = filtered.length;
+      $("statReady").textContent = readyCount;
+      $("statSoon").textContent = soonCount;
+      $("statCounting").textContent = countingCount;
+
+      if (sorted.length) {
+        grid.replaceChildren(...sorted.map(b => card(b, now)));
+      } else {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "Tidak ada monster yang cocok dengan filter pencarian.";
+        grid.replaceChildren(empty);
+      }
+
+      $("resultCount").innerHTML = `Menampilkan <strong>${sorted.length}</strong> dari <strong>${SEED.length}</strong> monsters`;
+
+      const modeBtn = $("modeBtn");
+      modeBtn.textContent = editMode ? "LOCK EDIT MODE" : "Enter EDIT MODE";
+      modeBtn.className = editMode ? "edit-unlocked" : "secondary";
+
+      const soundBtn = $("soundBtn");
+      soundBtn.textContent = soundEnabled ? "Sound: ON" : "Sound: OFF";
+      soundBtn.className = soundEnabled ? "secondary active-toggle" : "secondary";
+    }
+
+    async function recordKill(id, name) {
+      if (!editMode || !editPin || pendingIds.has(id)) return;
+      pendingIds.add(id);
+      render();
+      try {
+        await api("record_kill", { boss_id: id, pin: editPin });
+        await loadState();
+        toast(`${name} ditandai KILL`, "ok");
+      } catch (e) {
+        toast("Gagal menyimpan KILL: " + e.message, "err");
+        if (e.message.toLowerCase().includes("pin")) lockEditMode();
+      } finally {
+        pendingIds.delete(id);
+        render();
+      }
+    }
+
+    async function undoKill(id, name) {
+      if (!editMode || !editPin || pendingIds.has(id)) return;
+      pendingIds.add(id);
+      render();
+      try {
+        await api("undo_kill", { boss_id: id, pin: editPin });
+        await loadState();
+        toast(`Undo kill untuk ${name} berhasil`, "ok");
+      } catch (e) {
+        toast("Gagal Undo: " + e.message, "err");
+        if (e.message.toLowerCase().includes("pin")) lockEditMode();
+      } finally {
+        pendingIds.delete(id);
+        render();
+      }
+    }
+
+    function toLocalDateTimeInput(ts) {
+      const d = new Date(ts);
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function openEdit(b) {
+      if (!editMode) return;
+      editingId = b.id;
+      $("editMonsterName").textContent = `${b.name} (${b.map}) — atur tanggal dan waktu terakhir kill.`;
+      $("killDate").value = toLocalDateTimeInput(state[b.id].lastKill);
+      $("editDialog").showModal();
+    }
+
+    document.querySelectorAll("[data-offset]").forEach(btn => {
+      btn.onclick = () => {
+        const current = new Date($("killDate").value).getTime();
+        if (!Number.isFinite(current)) return;
+        $("killDate").value = toLocalDateTimeInput(current + Number(btn.dataset.offset));
+      };
+    });
+
+    $("setNowBtn").onclick = () => {
+      $("killDate").value = toLocalDateTimeInput(Date.now());
+    };
+
+    $("cancelEdit").onclick = () => $("editDialog").close();
+
+    $("editForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const value = $("killDate").value;
+      if (!value) {
+        toast("Tanggal & waktu kill tidak valid.", "err");
+        return;
+      }
+      const ts = new Date(value).getTime();
+      if (!Number.isSafeInteger(ts) || ts <= 0) {
+        toast("Tanggal & waktu kill tidak valid.", "err");
+        return;
+      }
+      try {
+        await api("edit_kill", { boss_id: editingId, last_kill: ts, pin: editPin });
+        $("editDialog").close();
+        await loadState();
+        toast("Waktu Last Kill berhasil diperbarui", "ok");
+      } catch (err) {
+        toast("Gagal mengubah Last Kill: " + err.message, "err");
+      }
+    };
+
+    function lockEditMode() {
+      editMode = false;
+      editPin = null;
+      render();
+      setConnection("Supabase connected · view only", "ok");
+    }
+
+    $("modeBtn").onclick = () => {
+      if (editMode) {
+        lockEditMode();
+        toast("EDIT MODE dikunci", "ok");
+        return;
+      }
+      $("editPinInput").value = "";
+      $("pinDialog").showModal();
+      $("editPinInput").focus();
+    };
+
+    $("cancelPin").onclick = () => $("pinDialog").close();
+
+    $("pinForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const pin = $("editPinInput").value;
+      if (!pin) {
+        toast("Masukkan PIN terlebih dahulu.", "err");
+        return;
+      }
+      const confirmBtn = $("confirmPin");
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = "Checking…";
+      try {
+        await api("validate_pin", { pin });
+        editPin = pin;
+        editMode = true;
+        $("pinDialog").close();
+        render();
+        setConnection("EDIT MODE active · synced", "edit");
+        toast("EDIT MODE aktif", "ok");
+      } catch (err) {
+        toast("PIN ditolak: " + err.message, "err");
+      } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = "Unlock";
+      }
+    };
+
+    $("soundBtn").onclick = () => {
+      soundEnabled = !soundEnabled;
+      writePref("rfpb_sound", soundEnabled ? "1" : "0");
+      render();
+      if (soundEnabled) {
+        playChime();
+        toast("Notifikasi suara diaktifkan", "ok");
+      }
+    };
+
+    $("refreshBtn").onclick = async () => {
+      const ok = await loadState();
+      if (ok) toast("Data berhasil disinkronkan", "ok");
+    };
+
+    $("searchInput").oninput = render;
+    $("sort").value = readPref("rfpb_sort", "soonest");
+    $("sort").onchange = () => {
+      writePref("rfpb_sort", $("sort").value);
+      render();
+    };
+
+    function updateClock() {
+      $("deviceClock").textContent = new Date().toLocaleTimeString("id-ID", { hour12: false });
+    }
+
+    function makeReport() {
+      const now = Date.now();
+      const tracked = sortBosses(SEED.filter(b => state[b.id]?.lastKill), "soonest", now);
+      const rows = tracked.map(b => {
+        const next = nextTime(b);
+        const rem = next - now;
+        const status = rem <= 0 ? "READY!" : `Spawn ${duration(rem)} (${formatStamp(next)})`;
+        return `- ${b.name} [${b.map}] | ${status}`;
+      });
+      return [
+        "RF ONLINE - PITBOSS REPORT",
+        `Tercatat: ${rows.length}/${SEED.length} monster`,
+        "",
+        ...(rows.length ? rows : ["Belum ada kill yang tercatat."])
+      ].join("\n");
+    }
+
+    $("exportBtn").onclick = async () => {
+      const report = makeReport();
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error("Clipboard API tidak tersedia");
+        await navigator.clipboard.writeText(report);
+        const btn = $("exportBtn");
+        btn.textContent = "Copied!";
+        toast("Laporan disalin ke clipboard", "ok");
+        setTimeout(() => (btn.textContent = "Copy report"), 1600);
+      } catch {
+        let box = $("copyFallback");
+        if (!box) {
+          box = document.createElement("textarea");
+          box.id = "copyFallback";
+          box.readOnly = true;
+          box.rows = 8;
+          box.style.cssText = "width:100%;margin-top:10px;background:#09131e;color:#eef4fa;border:1px solid rgba(114,159,198,0.4);border-radius:10px;padding:10px;font:12px/1.5 monospace";
+          $("exportBtn").closest(".toolbar").insertAdjacentElement("afterend", box);
+        }
+        box.value = report;
+        box.focus();
+        box.select();
+        toast("Browser memblokir clipboard otomatis — silakan tekan Ctrl+C", "err");
+      }
+    };
+
+    renderMapPills();
+    loadState();
+    updateClock();
+    setInterval(() => { updateClock(); render(); }, 1000);
+    setInterval(() => loadState(false), 5000);
+  </script>
+</body>
+</html>
