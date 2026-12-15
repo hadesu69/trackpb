@@ -8,23 +8,17 @@
     :root {
       color-scheme: dark;
       --bg: #070d14;
-      --bg-elevated: #0d1722;
-      --panel: rgba(15, 27, 40, 0.86);
+      --panel: rgba(15, 27, 40, 0.88);
       --card: linear-gradient(155deg, rgba(24, 41, 59, 0.94), rgba(13, 24, 36, 0.96));
       --line: rgba(74, 108, 138, 0.34);
-      --line-strong: rgba(114, 159, 198, 0.48);
+      --line-strong: rgba(114, 159, 198, 0.56);
       --text: #eef4fa;
       --muted: #8fa6bc;
       --gold: #f4d484;
       --gold-soft: rgba(244, 212, 132, 0.14);
       --green: #4ade80;
-      --green-soft: rgba(74, 222, 128, 0.15);
       --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.15);
       --cyan: #38bdf8;
-      --cyan-soft: rgba(56, 189, 248, 0.14);
-      --red: #fb7185;
-      --red-soft: rgba(251, 113, 133, 0.14);
       --radius: 16px;
       --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
     }
@@ -55,7 +49,7 @@
       align-items: center;
       gap: 16px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       padding: 18px 20px;
       border-radius: var(--radius);
       background: linear-gradient(135deg, rgba(20, 35, 51, 0.92), rgba(11, 20, 31, 0.92));
@@ -140,7 +134,6 @@
     .conn-pill.ok .conn-dot {
       background: var(--green);
       box-shadow: 0 0 10px var(--green);
-      animation: pulseDot 2.2s infinite;
     }
 
     .conn-pill.edit {
@@ -152,12 +145,6 @@
     .conn-pill.edit .conn-dot {
       background: var(--cyan);
       box-shadow: 0 0 10px var(--cyan);
-      animation: pulseDot 1.4s infinite;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(0.82); }
     }
 
     .clock {
@@ -180,43 +167,6 @@
       font-size: 18px;
       letter-spacing: 0.03em;
     }
-
-    /* KPI Stats */
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .stat {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 13px;
-      padding: 11px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .stat-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: var(--muted);
-    }
-
-    .stat-val {
-      font-size: 21px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: #fff;
-    }
-
-    .stat.ready .stat-val { color: var(--green); }
-    .stat.soon .stat-val { color: var(--amber); }
-    .stat.counting .stat-val { color: var(--cyan); }
 
     /* Toolbar */
     .toolbar {
@@ -255,7 +205,7 @@
       font-weight: 700;
       letter-spacing: 0.04em;
       cursor: pointer;
-      transition: 0.16s ease;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
     }
 
     .pill:hover {
@@ -295,6 +245,7 @@
       font: inherit;
       min-height: 40px;
       outline: none;
+      touch-action: manipulation;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
@@ -315,15 +266,16 @@
       padding: 10px 14px;
       font: 600 13px inherit;
       cursor: pointer;
-      transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: filter 0.15s ease, background 0.15s ease, border-color 0.15s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
     }
 
-    button:hover:not(:disabled) { filter: brightness(1.12); }
-    button:active:not(:disabled) { transform: translateY(1px); }
+    button:hover:not(:disabled) { filter: brightness(1.1); }
     button:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .secondary {
@@ -380,7 +332,7 @@
       padding: 15px;
       min-width: 0;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.26);
-      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: border-color 0.16s ease;
     }
 
     .card::before {
@@ -392,8 +344,16 @@
     }
 
     .card:hover {
-      transform: translateY(-2px);
       border-color: var(--line-strong);
+    }
+
+    .card.quick-kill {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .card.quick-kill:hover {
+      border-color: rgba(74, 222, 128, 0.58);
     }
 
     .card.counting::before {
@@ -479,9 +439,7 @@
       text-shadow: 0 0 18px rgba(74, 222, 128, 0.32);
     }
 
-    .card.soon .timer {
-      color: #fbbf24;
-    }
+    .card.soon .timer { color: #fbbf24; }
 
     .rate-box {
       display: flex;
@@ -515,7 +473,6 @@
       width: 0%;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--cyan), #60a5fa);
-      transition: width 0.4s ease;
     }
 
     .card.soon .progress-fill {
@@ -574,21 +531,25 @@
     }
 
     .actions button { flex: 1; }
+
     .kill {
       background: linear-gradient(135deg, #237450, #1b5a3d);
       border-color: rgba(74, 222, 128, 0.25);
       color: #fff;
     }
+
     .edit {
       background: #23384b;
       border-color: rgba(114, 159, 198, 0.25);
       color: #dce8f2;
     }
+
     .undo {
       background: #4e2f37;
       border-color: rgba(251, 113, 133, 0.25);
       color: #ffe4e8;
     }
+
     .small {
       padding: 8px 9px;
       font-size: 12px;
@@ -695,31 +656,74 @@
       font-size: 13px;
       font-weight: 500;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-      animation: slideIn 0.2s ease;
     }
 
     .toast.ok { border-color: rgba(74, 222, 128, 0.55); }
     .toast.err { border-color: rgba(251, 113, 133, 0.65); color: #ffe4e8; }
 
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
     @media (max-width: 980px) {
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
-    @media (max-width: 600px) {
-      .wrap { padding: 12px 12px 28px; }
-      .topbar { padding: 14px; }
-      .clock { border-left: 0; padding-left: 0; text-align: left; }
-      .grid { grid-template-columns: 1fr; gap: 10px; }
-      .toolbar { padding: 12px; }
+    @media (max-width: 640px) {
+      .wrap { padding: 10px 10px 26px; }
+      .topbar {
+        padding: 12px 13px;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .brand { gap: 10px; }
+      .brand-badge { width: 38px; height: 38px; font-size: 14px; border-radius: 10px; }
+      h1 { font-size: 18px; }
+      .sub { font-size: 10px; letter-spacing: 0.1em; }
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .conn-pill {
+        flex: 1;
+        min-width: 0;
+        padding: 6px 10px;
+        font-size: 11px;
+      }
+      .conn-pill span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .clock {
+        border-left: 0;
+        padding-left: 0;
+        text-align: right;
+      }
+      .clock span { font-size: 9px; }
+      .clock strong { font-size: 15px; }
+      .toolbar { padding: 12px; gap: 10px; margin-bottom: 12px; }
+      .map-pills { gap: 6px; }
+      .pill { padding: 6px 10px; font-size: 11px; }
       .field { min-width: 100%; }
-      .btn-group { width: 100%; }
-      .btn-group button { flex: 1; }
+      select, input { font-size: 16px; min-height: 42px; }
+      .btn-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+        gap: 8px;
+      }
+      .btn-group button { min-height: 42px; padding: 9px 10px; font-size: 12px; }
+      .grid { grid-template-columns: 1fr; gap: 10px; }
+      .card { padding: 13px; }
+      .name-row { min-height: auto; }
+      .timer { font-size: 24px; }
+      .actions button { min-height: 40px; }
+      .actions .kill { flex: 1.3; }
+      .toast-wrap {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        max-width: none;
+      }
+      .toast { text-align: center; }
     }
   </style>
 </head>
@@ -746,39 +750,12 @@
       </div>
     </header>
 
-    <section class="stats" aria-label="Ringkasan Status">
-      <div class="stat">
-        <div>
-          <div class="stat-label">Displayed</div>
-          <div class="stat-val" id="statTotal">23</div>
-        </div>
-      </div>
-      <div class="stat ready">
-        <div>
-          <div class="stat-label">Ready Spawn</div>
-          <div class="stat-val" id="statReady">0</div>
-        </div>
-      </div>
-      <div class="stat soon">
-        <div>
-          <div class="stat-label">Soon (&lt; 15m)</div>
-          <div class="stat-val" id="statSoon">0</div>
-        </div>
-      </div>
-      <div class="stat counting">
-        <div>
-          <div class="stat-label">Counting</div>
-          <div class="stat-val" id="statCounting">0</div>
-        </div>
-      </div>
-    </section>
-
     <section class="toolbar">
       <div class="map-pills" id="mapPills" role="tablist" aria-label="Filter Lokasi"></div>
 
       <div class="toolbar-row">
         <div class="field">
-          <label for="searchInput">Search Monster</label>
+          <label for="searchInput">Search Monster (tekan /)</label>
           <input id="searchInput" type="search" placeholder="Cari nama PitBoss…">
         </div>
 
@@ -803,7 +780,7 @@
 
     <div class="summary">
       <span id="resultCount"><strong>23</strong> monsters</span>
-      <span>Chance bersifat informasi &middot; Auto-sync tiap 5 detik</span>
+      <span id="syncInfo">Tekan Enter untuk Edit Mode &middot; Auto-sync tiap 5 detik</span>
     </div>
 
     <main class="grid" id="monsterGrid"></main>
@@ -890,6 +867,8 @@
       { id: "dagnue", name: "Dagnue", map: "Elan", hours: 96, rate: "Always" }
     ];
 
+    const BOSS_MAP = Object.fromEntries(SEED.map(b => [b.id, b]));
+
     let state = {};
     let editingId = null;
     let editPin = null;
@@ -899,6 +878,9 @@
     let pendingIds = new Set();
     let knownReadyIds = new Set();
     let firstLoadDone = false;
+    let mutationEpoch = 0;
+    let lastMutationAt = 0;
+    let cardRefs = new Map();
 
     const $ = id => document.getElementById(id);
     const grid = $("monsterGrid");
@@ -916,7 +898,7 @@
       box.className = "toast " + type;
       box.textContent = message;
       $("toastWrap").appendChild(box);
-      setTimeout(() => box.remove(), 3400);
+      setTimeout(() => box.remove(), 3200);
     }
 
     function playChime() {
@@ -953,6 +935,7 @@
     async function api(action, extra = {}) {
       const response = await fetch(API_URL, {
         method: "POST",
+        keepalive: true,
         headers: {
           "Content-Type": "application/json",
           "apikey": SUPABASE_PUBLISHABLE_KEY,
@@ -969,8 +952,13 @@
     }
 
     async function loadState(showStatus = true) {
+      if (!showStatus && (pendingIds.size > 0 || Date.now() - lastMutationAt < 2500)) {
+        return true;
+      }
+      const startEpoch = mutationEpoch;
       try {
         const result = await api("get_state");
+        if (startEpoch !== mutationEpoch || pendingIds.size > 0) return true;
         const fresh = {};
         for (const row of (result.data || [])) {
           if (row.last_kill) {
@@ -997,7 +985,7 @@
             editMode ? "edit" : "ok"
           );
         }
-        render();
+        renderGrid();
         return true;
       } catch (e) {
         if (showStatus) setConnection("Connection error: " + e.message, "warn");
@@ -1007,11 +995,12 @@
 
     function pad(n) { return String(n).padStart(2, "0"); }
 
-    function formatStamp(ts) {
+    function formatStamp(ts, withSeconds = true) {
       const d = new Date(ts);
       const now = new Date();
       const sameDay = d.toDateString() === now.toDateString();
-      const time = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      const time = withSeconds ? `${hm}:${pad(d.getSeconds())}` : hm;
       if (sameDay) return time;
       const date = d.toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
       return `${date} ${time}`;
@@ -1029,6 +1018,15 @@
       return state[b.id]?.lastKill ? state[b.id].lastKill + b.hours * 3600000 : null;
     }
 
+    function getStatusKey(b, now) {
+      const next = nextTime(b);
+      if (next === null) return "idle";
+      const rem = next - now;
+      if (rem <= 0) return "ready";
+      if (rem <= SOON_THRESHOLD_MS) return "soon";
+      return "counting";
+    }
+
     function renderMapPills() {
       const container = $("mapPills");
       const buttons = MAPS.map(map => {
@@ -1036,12 +1034,12 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "pill" + (selectedMap === map ? " active" : "");
-        btn.textContent = `${map === "ALL" ? "ALL MAPS" : map} (${count})`;
+        btn.textContent = `${map} (${count})`;
         btn.onclick = () => {
           selectedMap = map;
           writePref("rfpb_map", map);
           renderMapPills();
-          render();
+          renderGrid();
         };
         return btn;
       });
@@ -1063,18 +1061,9 @@
       }
     }
 
-    function card(b, now) {
-      const rec = state[b.id] || {};
-      const next = nextTime(b);
-      const totalMs = b.hours * 3600000;
-      const remaining = next !== null ? next - now : null;
-      const ready = next !== null && remaining <= 0;
-      const soon = next !== null && remaining > 0 && remaining <= SOON_THRESHOLD_MS;
-      const busy = pendingIds.has(b.id);
-
-      const stateClass = ready ? "ready" : soon ? "soon" : next ? "counting" : "";
+    function createCard(b, now) {
       const el = document.createElement("article");
-      el.className = "card " + stateClass;
+      el.className = "card";
 
       // Top row
       const nr = document.createElement("div");
@@ -1093,10 +1082,8 @@
       // Timer row
       const tr = document.createElement("div");
       tr.className = "timer-row";
-      const timer = document.createElement("div");
-      timer.className = "timer";
-      timer.textContent = next !== null ? (ready ? "READY!" : duration(remaining)) : "--:--:--";
-
+      const timerEl = document.createElement("div");
+      timerEl.className = "timer";
       const rateBox = document.createElement("div");
       rateBox.className = "rate-box";
       const durBadge = document.createElement("span");
@@ -1106,89 +1093,136 @@
       rate.className = "rate";
       rate.textContent = b.rate;
       rateBox.append(durBadge, rate);
-      tr.append(timer, rateBox);
+      tr.append(timerEl, rateBox);
 
       // Progress bar
       const track = document.createElement("div");
       track.className = "progress-track";
-      const fill = document.createElement("div");
-      fill.className = "progress-fill";
-      if (next !== null) {
-        const pct = ready ? 100 : Math.min(100, Math.max(0, ((totalMs - remaining) / totalMs) * 100));
-        fill.style.width = `${pct.toFixed(1)}%`;
-      }
-      track.append(fill);
+      const fillEl = document.createElement("div");
+      fillEl.className = "progress-fill";
+      track.append(fillEl);
 
       // Status line
       const statusLine = document.createElement("div");
       statusLine.className = "status-line";
-      const st = document.createElement("div");
-      st.className = "status " + (ready ? "ready" : soon ? "soon" : next ? "counting" : "idle");
-      st.textContent = ready
-        ? "SPAWN TIME REACHED"
-        : soon
-        ? "SPAWNING SOON"
-        : next
-        ? "COUNTING DOWN"
-        : "NOT TRACKED";
-      statusLine.append(st);
-
-      if (ready && remaining < 0) {
-        const overdue = document.createElement("span");
-        overdue.className = "overdue";
-        overdue.textContent = `+${duration(-remaining)}`;
-        statusLine.append(overdue);
-      }
+      const statusEl = document.createElement("div");
+      statusEl.className = "status";
+      const overdueEl = document.createElement("span");
+      overdueEl.className = "overdue";
+      statusLine.append(statusEl, overdueEl);
 
       // Meta
-      const meta = document.createElement("div");
-      meta.className = "meta";
-      if (next !== null) {
-        const line1 = document.createElement("div");
-        line1.append("Last kill: ");
-        const b1 = document.createElement("b");
-        b1.textContent = formatStamp(rec.lastKill);
-        line1.append(b1);
-
-        const line2 = document.createElement("div");
-        line2.append("Est. spawn: ");
-        const b2 = document.createElement("b");
-        b2.textContent = formatStamp(next);
-        line2.append(b2);
-
-        meta.append(line1, line2);
-      } else {
-        meta.textContent = "Belum ada data kill tercatat";
-      }
+      const metaEl = document.createElement("div");
+      metaEl.className = "meta";
 
       // Actions
       const actions = document.createElement("div");
       actions.className = "actions";
 
-      const kill = document.createElement("button");
-      kill.type = "button";
-      kill.className = "kill";
-      kill.textContent = busy ? "Saving…" : "KILL";
-      kill.disabled = !editMode || busy;
-      kill.onclick = () => recordKill(b.id, b.name);
+      const killBtn = document.createElement("button");
+      killBtn.type = "button";
+      killBtn.className = "kill";
+      killBtn.onclick = () => recordKill(b.id, b.name);
 
-      const edit = document.createElement("button");
-      edit.type = "button";
-      edit.className = "edit small";
-      edit.textContent = "Edit";
-      edit.disabled = !editMode || next === null || busy;
-      edit.onclick = () => openEdit(b);
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "edit small";
+      editBtn.textContent = "Edit";
+      editBtn.onclick = () => openEdit(b);
 
-      const undo = document.createElement("button");
-      undo.type = "button";
-      undo.className = "undo small";
-      undo.textContent = "Undo";
-      undo.disabled = !editMode || !rec.lastKill || busy;
-      undo.onclick = () => undoKill(b.id, b.name);
+      const undoBtn = document.createElement("button");
+      undoBtn.type = "button";
+      undoBtn.className = "undo small";
+      undoBtn.textContent = "Undo";
+      undoBtn.onclick = () => undoKill(b.id, b.name);
 
-      actions.append(kill, edit, undo);
-      el.append(nr, tr, track, statusLine, meta, actions);
-      return el;
+      actions.append(killBtn, editBtn, undoBtn);
+      el.append(nr, tr, track, statusLine, metaEl, actions);
+
+      el.onclick = (e) => {
+        if (e.target instanceof HTMLElement && e.target.closest("button")) return;
+        if (!editMode || pendingIds.has(b.id)) return;
+        if (getStatusKey(b, Date.now()) === "idle") {
+          recordKill(b.id, b.name);
+        }
+      };
+
+      const ref = { b, el, timerEl, fillEl, statusEl, overdueEl, metaEl, killBtn, editBtn, undoBtn, lastStatusKey: "" };
+      updateCardRef(ref, now);
+      return ref;
+    }
+
+    function updateCardRef(ref, now) {
+      const b = ref.b;
+      const rec = state[b.id] || {};
+      const next = nextTime(b);
+      const totalMs = b.hours * 3600000;
+      const remaining = next !== null ? next - now : null;
+      const statusKey = getStatusKey(b, now);
+      const ready = statusKey === "ready";
+      const soon = statusKey === "soon";
+      const busy = pendingIds.has(b.id);
+      const quickKill = editMode && statusKey === "idle" && !busy;
+
+      ref.el.className = "card" + (statusKey !== "idle" ? " " + statusKey : "") + (quickKill ? " quick-kill" : "");
+      ref.timerEl.textContent = next !== null ? (ready ? "READY!" : duration(remaining)) : "--:--:--";
+
+      if (next !== null) {
+        const pct = ready ? 100 : Math.min(100, Math.max(0, ((totalMs - remaining) / totalMs) * 100));
+        ref.fillEl.style.width = `${pct.toFixed(1)}%`;
+      } else {
+        ref.fillEl.style.width = "0%";
+      }
+
+      ref.statusEl.className = "status " + statusKey;
+      ref.statusEl.textContent = ready
+        ? "SPAWN TIME REACHED"
+        : soon
+        ? "SPAWNING SOON"
+        : next !== null
+        ? "COUNTING DOWN"
+        : "NOT TRACKED";
+
+      ref.overdueEl.textContent = ready && remaining < 0 ? `+${duration(-remaining)}` : "";
+
+      if (next !== null) {
+        const lkText = formatStamp(rec.lastKill, true);
+        const esText = formatStamp(next, true);
+        if (ref.metaEl.dataset.lk !== lkText || ref.metaEl.dataset.es !== esText) {
+          ref.metaEl.dataset.lk = lkText;
+          ref.metaEl.dataset.es = esText;
+          const line1 = document.createElement("div");
+          line1.append("Last kill: ");
+          const b1 = document.createElement("b");
+          b1.textContent = lkText;
+          line1.append(b1);
+
+          const line2 = document.createElement("div");
+          line2.append("Est. spawn: ");
+          const b2 = document.createElement("b");
+          b2.textContent = esText;
+          line2.append(b2);
+          ref.metaEl.replaceChildren(line1, line2);
+        }
+      } else {
+        const idleKey = editMode ? "none-edit" : "none-view";
+        if (ref.metaEl.dataset.lk !== idleKey) {
+          ref.metaEl.dataset.lk = idleKey;
+          ref.metaEl.dataset.es = "";
+          ref.metaEl.textContent = editMode
+            ? "Klik di mana saja pada box untuk KILL"
+            : "Belum ada data kill tercatat";
+        }
+      }
+
+      ref.killBtn.textContent = busy ? "Saving…" : "KILL";
+      ref.killBtn.disabled = !editMode || busy;
+      ref.editBtn.disabled = !editMode || next === null || busy;
+      ref.undoBtn.disabled = !editMode || !rec.lastKill || busy;
+
+      const changedBucket = ref.lastStatusKey && ref.lastStatusKey !== statusKey;
+      ref.lastStatusKey = statusKey;
+      return changedBucket;
     }
 
     function sortBosses(list, mode, now) {
@@ -1197,7 +1231,6 @@
         if (mode === "desc") return b.hours - a.hours || a.name.localeCompare(b.name);
         if (mode === "name") return a.name.localeCompare(b.name);
 
-        // "soonest": Ready first, then shortest remaining, then untracked
         const na = nextTime(a), nb = nextTime(b);
         if (na === null && nb === null) return a.hours - b.hours || a.name.localeCompare(b.name);
         if (na === null) return 1;
@@ -1210,47 +1243,16 @@
       });
     }
 
-    function render() {
-      const now = Date.now();
-      checkReadyNotifications(now);
-
+    function getBaseFiltered() {
       const query = $("searchInput").value.trim().toLowerCase();
-      const sortMode = $("sort").value;
-
-      const filtered = SEED.filter(b => {
+      return SEED.filter(b => {
         const matchMap = selectedMap === "ALL" || b.map === selectedMap;
         const matchQuery = !query || b.name.toLowerCase().includes(query) || b.map.toLowerCase().includes(query);
         return matchMap && matchQuery;
       });
+    }
 
-      const sorted = sortBosses(filtered, sortMode, now);
-
-      let readyCount = 0, soonCount = 0, countingCount = 0;
-      for (const b of filtered) {
-        const next = nextTime(b);
-        if (next === null) continue;
-        const rem = next - now;
-        if (rem <= 0) readyCount++;
-        else if (rem <= SOON_THRESHOLD_MS) soonCount++;
-        else countingCount++;
-      }
-
-      $("statTotal").textContent = filtered.length;
-      $("statReady").textContent = readyCount;
-      $("statSoon").textContent = soonCount;
-      $("statCounting").textContent = countingCount;
-
-      if (sorted.length) {
-        grid.replaceChildren(...sorted.map(b => card(b, now)));
-      } else {
-        const empty = document.createElement("div");
-        empty.className = "empty";
-        empty.textContent = "Tidak ada monster yang cocok dengan filter pencarian.";
-        grid.replaceChildren(empty);
-      }
-
-      $("resultCount").innerHTML = `Menampilkan <strong>${sorted.length}</strong> dari <strong>${SEED.length}</strong> monsters`;
-
+    function updateControlsUI() {
       const modeBtn = $("modeBtn");
       modeBtn.textContent = editMode ? "LOCK EDIT MODE" : "Enter EDIT MODE";
       modeBtn.className = editMode ? "edit-unlocked" : "secondary";
@@ -1260,37 +1262,109 @@
       soundBtn.className = soundEnabled ? "secondary active-toggle" : "secondary";
     }
 
+    function renderGrid() {
+      const now = Date.now();
+      checkReadyNotifications(now);
+
+      const baseList = getBaseFiltered();
+      const sorted = sortBosses(baseList, $("sort").value, now);
+
+      cardRefs.clear();
+      if (sorted.length) {
+        const els = sorted.map(b => {
+          const ref = createCard(b, now);
+          cardRefs.set(b.id, ref);
+          return ref.el;
+        });
+        grid.replaceChildren(...els);
+      } else {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "Tidak ada monster yang cocok dengan filter saat ini.";
+        grid.replaceChildren(empty);
+      }
+
+      $("resultCount").innerHTML = `Menampilkan <strong>${sorted.length}</strong> dari <strong>${SEED.length}</strong> monsters`;
+      updateControlsUI();
+    }
+
+    function tickTimers() {
+      const now = Date.now();
+      checkReadyNotifications(now);
+
+      let needsReorder = false;
+      for (const ref of cardRefs.values()) {
+        if (updateCardRef(ref, now)) needsReorder = true;
+      }
+
+      if (needsReorder && $("sort").value === "soonest") {
+        renderGrid();
+      }
+    }
+
     async function recordKill(id, name) {
       if (!editMode || !editPin || pendingIds.has(id)) return;
+      const snapshot = state[id] ? { ...state[id] } : null;
+      const optimisticNow = Date.now();
+
+      mutationEpoch++;
+      lastMutationAt = optimisticNow;
       pendingIds.add(id);
-      render();
+      state[id] = {
+        lastKill: optimisticNow,
+        previous: snapshot?.lastKill ?? null
+      };
+      renderGrid();
+      toast(`${name} ditandai KILL`, "ok");
+
       try {
-        await api("record_kill", { boss_id: id, pin: editPin });
-        await loadState();
-        toast(`${name} ditandai KILL`, "ok");
+        const res = await api("record_kill", { boss_id: id, pin: editPin });
+        if (res.data?.last_kill) {
+          state[id] = {
+            lastKill: Number(res.data.last_kill),
+            previous: Number(res.data.previous_kill) || null
+          };
+        }
+        lastMutationAt = Date.now();
+        setConnection("EDIT MODE active · synced", "edit");
       } catch (e) {
+        if (snapshot) state[id] = snapshot;
+        else delete state[id];
         toast("Gagal menyimpan KILL: " + e.message, "err");
         if (e.message.toLowerCase().includes("pin")) lockEditMode();
       } finally {
         pendingIds.delete(id);
-        render();
+        renderGrid();
       }
     }
 
     async function undoKill(id, name) {
       if (!editMode || !editPin || pendingIds.has(id)) return;
+      const snapshot = state[id] ? { ...state[id] } : null;
+
+      mutationEpoch++;
+      lastMutationAt = Date.now();
       pendingIds.add(id);
-      render();
+      if (snapshot?.previous != null) {
+        state[id] = { lastKill: snapshot.previous, previous: null };
+      } else {
+        delete state[id];
+      }
+      renderGrid();
+      toast(`Undo kill untuk ${name}`, "ok");
+
       try {
         await api("undo_kill", { boss_id: id, pin: editPin });
-        await loadState();
-        toast(`Undo kill untuk ${name} berhasil`, "ok");
+        lastMutationAt = Date.now();
+        setConnection("EDIT MODE active · synced", "edit");
       } catch (e) {
+        if (snapshot) state[id] = snapshot;
+        else delete state[id];
         toast("Gagal Undo: " + e.message, "err");
         if (e.message.toLowerCase().includes("pin")) lockEditMode();
       } finally {
         pendingIds.delete(id);
-        render();
+        renderGrid();
       }
     }
 
@@ -1323,8 +1397,9 @@
 
     $("editForm").onsubmit = async (e) => {
       e.preventDefault();
+      const targetId = editingId;
       const value = $("killDate").value;
-      if (!value) {
+      if (!value || !targetId) {
         toast("Tanggal & waktu kill tidak valid.", "err");
         return;
       }
@@ -1333,24 +1408,40 @@
         toast("Tanggal & waktu kill tidak valid.", "err");
         return;
       }
+
+      const snapshot = state[targetId] ? { ...state[targetId] } : null;
+      mutationEpoch++;
+      lastMutationAt = Date.now();
+      pendingIds.add(targetId);
+      state[targetId] = { lastKill: ts, previous: snapshot?.previous ?? null };
+      $("editDialog").close();
+      renderGrid();
+      toast(`Waktu ${BOSS_MAP[targetId]?.name || targetId} diperbarui`, "ok");
+
       try {
-        await api("edit_kill", { boss_id: editingId, last_kill: ts, pin: editPin });
-        $("editDialog").close();
-        await loadState();
-        toast("Waktu Last Kill berhasil diperbarui", "ok");
+        await api("edit_kill", { boss_id: targetId, last_kill: ts, pin: editPin });
+        lastMutationAt = Date.now();
+        setConnection("EDIT MODE active · synced", "edit");
       } catch (err) {
+        if (snapshot) state[targetId] = snapshot;
+        else delete state[targetId];
         toast("Gagal mengubah Last Kill: " + err.message, "err");
+        if (err.message.toLowerCase().includes("pin")) lockEditMode();
+      } finally {
+        pendingIds.delete(targetId);
+        renderGrid();
       }
     };
 
     function lockEditMode() {
       editMode = false;
       editPin = null;
-      render();
+      renderGrid();
       setConnection("Supabase connected · view only", "ok");
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     }
 
-    $("modeBtn").onclick = () => {
+    function toggleEditMode() {
       if (editMode) {
         lockEditMode();
         toast("EDIT MODE dikunci", "ok");
@@ -1359,9 +1450,14 @@
       $("editPinInput").value = "";
       $("pinDialog").showModal();
       $("editPinInput").focus();
-    };
+    }
 
-    $("cancelPin").onclick = () => $("pinDialog").close();
+    $("modeBtn").onclick = toggleEditMode;
+
+    $("cancelPin").onclick = () => {
+      $("pinDialog").close();
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    };
 
     $("pinForm").onsubmit = async (e) => {
       e.preventDefault();
@@ -1378,7 +1474,8 @@
         editPin = pin;
         editMode = true;
         $("pinDialog").close();
-        render();
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        renderGrid();
         setConnection("EDIT MODE active · synced", "edit");
         toast("EDIT MODE aktif", "ok");
       } catch (err) {
@@ -1392,7 +1489,7 @@
     $("soundBtn").onclick = () => {
       soundEnabled = !soundEnabled;
       writePref("rfpb_sound", soundEnabled ? "1" : "0");
-      render();
+      updateControlsUI();
       if (soundEnabled) {
         playChime();
         toast("Notifikasi suara diaktifkan", "ok");
@@ -1404,12 +1501,41 @@
       if (ok) toast("Data berhasil disinkronkan", "ok");
     };
 
-    $("searchInput").oninput = render;
+    $("searchInput").oninput = renderGrid;
     $("sort").value = readPref("rfpb_sort", "soonest");
     $("sort").onchange = () => {
       writePref("rfpb_sort", $("sort").value);
-      render();
+      renderGrid();
     };
+
+    document.addEventListener("click", e => {
+      if (e.detail > 0 && e.target instanceof HTMLElement) {
+        const btn = e.target.closest("button");
+        if (btn && !btn.closest("dialog")) btn.blur();
+      }
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const dialogOpen = $("pinDialog").open || $("editDialog").open;
+      const active = document.activeElement;
+      const tag = active?.tagName;
+
+      if (e.key === "/" && !dialogOpen) {
+        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+          e.preventDefault();
+          $("searchInput").focus();
+        }
+      } else if (e.key === "Escape" && active === $("searchInput") && $("searchInput").value) {
+        $("searchInput").value = "";
+        renderGrid();
+      } else if (e.key === "Enter" && !dialogOpen) {
+        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT" && tag !== "BUTTON" && tag !== "A") {
+          e.preventDefault();
+          toggleEditMode();
+        }
+      }
+    });
 
     function updateClock() {
       $("deviceClock").textContent = new Date().toLocaleTimeString("id-ID", { hour12: false });
@@ -1420,9 +1546,8 @@
       const tracked = sortBosses(SEED.filter(b => state[b.id]?.lastKill), "soonest", now);
       const rows = tracked.map(b => {
         const next = nextTime(b);
-        const rem = next - now;
-        const status = rem <= 0 ? "READY!" : `Spawn ${duration(rem)} (${formatStamp(next)})`;
-        return `- ${b.name} [${b.map}] | ${status}`;
+        const timeText = formatStamp(next, false);
+        return `* ${b.name} [${b.map}] ${timeText}`;
       });
       return [
         "RF ONLINE - PITBOSS REPORT",
@@ -1459,9 +1584,10 @@
     };
 
     renderMapPills();
+    renderGrid();
     loadState();
     updateClock();
-    setInterval(() => { updateClock(); render(); }, 1000);
+    setInterval(() => { updateClock(); tickTimers(); }, 1000);
     setInterval(() => loadState(false), 5000);
   </script>
 </body>
