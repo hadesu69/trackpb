@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>RF Online — PitBoss Tracker</title>
+  <link rel="preconnect" href="https://brmpnhrgcrooctwrrpeq.supabase.co" crossorigin>
   <style>
     :root {
       color-scheme: dark;
@@ -322,6 +323,11 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 13px;
     }
+
+    .grid.view-only .card .actions { display: none; }
+    .grid.view-only .card .meta { margin-bottom: 0; min-height: 0; }
+    .empty-action { margin-top: 12px; }
+    [hidden] { display: none !important; }
 
     .card {
       position: relative;
@@ -711,6 +717,7 @@
         gap: 8px;
       }
       .btn-group button { min-height: 42px; padding: 9px 10px; font-size: 12px; }
+      #viewToggleBtn:not([hidden]) ~ #exportBtn { grid-column: 1 / -1; }
       .grid { grid-template-columns: 1fr; gap: 10px; }
       .card { padding: 13px; }
       .name-row { min-height: auto; }
@@ -772,6 +779,7 @@
         <div class="btn-group">
           <button class="secondary" id="soundBtn" type="button" title="Bunyikan notifikasi saat PitBoss READY">Sound: OFF</button>
           <button class="secondary" id="refreshBtn" type="button">Sync</button>
+          <button class="secondary" id="viewToggleBtn" type="button" title="Tampilkan semua boss atau hanya yang sudah dikill">View All</button>
           <button class="secondary" id="modeBtn" type="button">Enter EDIT MODE</button>
           <button class="secondary" id="exportBtn" type="button">Copy report</button>
         </div>
@@ -873,8 +881,10 @@
     let editingId = null;
     let editPin = null;
     let editMode = false;
+    let showAllInView = false;
     let selectedMap = readPref("rfpb_map", "ALL");
     let soundEnabled = readPref("rfpb_sound", "0") === "1";
+    const verifiedPins = new Set();
     let pendingIds = new Set();
     let knownReadyIds = new Set();
     let firstLoadDone = false;
@@ -1029,8 +1039,12 @@
 
     function renderMapPills() {
       const container = $("mapPills");
+      const viewTrackedOnly = !editMode && !showAllInView;
       const buttons = MAPS.map(map => {
-        const count = map === "ALL" ? SEED.length : SEED.filter(b => b.map === map).length;
+        const count = SEED.filter(b => {
+          if (viewTrackedOnly && !state[b.id]?.lastKill) return false;
+          return map === "ALL" || b.map === map;
+        }).length;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "pill" + (selectedMap === map ? " active" : "");
@@ -1245,7 +1259,9 @@
 
     function getBaseFiltered() {
       const query = $("searchInput").value.trim().toLowerCase();
+      const viewTrackedOnly = !editMode && !showAllInView;
       return SEED.filter(b => {
+        if (viewTrackedOnly && !state[b.id]?.lastKill) return false;
         const matchMap = selectedMap === "ALL" || b.map === selectedMap;
         const matchQuery = !query || b.name.toLowerCase().includes(query) || b.map.toLowerCase().includes(query);
         return matchMap && matchQuery;
@@ -1253,6 +1269,13 @@
     }
 
     function updateControlsUI() {
+      grid.classList.toggle("view-only", !editMode);
+
+      const viewBtn = $("viewToggleBtn");
+      viewBtn.hidden = editMode;
+      viewBtn.textContent = showAllInView ? "View All: ON" : "View All";
+      viewBtn.className = showAllInView ? "secondary active-toggle" : "secondary";
+
       const modeBtn = $("modeBtn");
       modeBtn.textContent = editMode ? "LOCK EDIT MODE" : "Enter EDIT MODE";
       modeBtn.className = editMode ? "edit-unlocked" : "secondary";
@@ -1265,6 +1288,7 @@
     function renderGrid() {
       const now = Date.now();
       checkReadyNotifications(now);
+      renderMapPills();
 
       const baseList = getBaseFiltered();
       const sorted = sortBosses(baseList, $("sort").value, now);
@@ -1280,7 +1304,23 @@
       } else {
         const empty = document.createElement("div");
         empty.className = "empty";
-        empty.textContent = "Tidak ada monster yang cocok dengan filter saat ini.";
+        if (!firstLoadDone) {
+          empty.textContent = "Memuat data PitBoss dari Supabase…";
+        } else if (!editMode && !showAllInView && Object.keys(state).length === 0) {
+          const msg = document.createElement("div");
+          msg.textContent = "Belum ada PitBoss yang di-kill saat ini.";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "secondary empty-action";
+          btn.textContent = "View All Bosses";
+          btn.onclick = () => {
+            showAllInView = true;
+            renderGrid();
+          };
+          empty.append(msg, btn);
+        } else {
+          empty.textContent = "Tidak ada monster yang cocok dengan filter saat ini.";
+        }
         grid.replaceChildren(empty);
       }
 
@@ -1461,16 +1501,37 @@
 
     $("pinForm").onsubmit = async (e) => {
       e.preventDefault();
-      const pin = $("editPinInput").value;
+      const pin = $("editPinInput").value.trim();
       if (!pin) {
         toast("Masukkan PIN terlebih dahulu.", "err");
         return;
       }
+
+      if (verifiedPins.has(pin)) {
+        editPin = pin;
+        editMode = true;
+        $("pinDialog").close();
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        renderGrid();
+        setConnection("EDIT MODE active · synced", "edit");
+        toast("EDIT MODE aktif", "ok");
+
+        api("validate_pin", { pin }).catch(err => {
+          verifiedPins.delete(pin);
+          if (editMode && editPin === pin) {
+            lockEditMode();
+            toast("PIN sudah tidak berlaku: " + err.message, "err");
+          }
+        });
+        return;
+      }
+
       const confirmBtn = $("confirmPin");
       confirmBtn.disabled = true;
       confirmBtn.textContent = "Checking…";
       try {
         await api("validate_pin", { pin });
+        verifiedPins.add(pin);
         editPin = pin;
         editMode = true;
         $("pinDialog").close();
@@ -1484,6 +1545,11 @@
         confirmBtn.disabled = false;
         confirmBtn.textContent = "Unlock";
       }
+    };
+
+    $("viewToggleBtn").onclick = () => {
+      showAllInView = !showAllInView;
+      renderGrid();
     };
 
     $("soundBtn").onclick = () => {
