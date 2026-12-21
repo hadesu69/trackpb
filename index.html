@@ -419,6 +419,7 @@
     .map-HQ { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
     .map-117 { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.35); }
     .map-213 { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    .map-Sette { background: rgba(234, 179, 8, 0.16); color: #fde047; border-color: rgba(234, 179, 8, 0.38); }
     .map-Elan { background: rgba(74, 222, 128, 0.14); color: #86efac; border-color: rgba(74, 222, 128, 0.32); }
     .map-BM { background: rgba(251, 113, 133, 0.16); color: #fda4af; border-color: rgba(251, 113, 133, 0.36); }
     .map-VC { background: rgba(249, 115, 22, 0.18); color: #fdba74; border-color: rgba(249, 115, 22, 0.38); }
@@ -847,7 +848,7 @@
     const API_URL = SUPABASE_URL + "/functions/v1/swift-function";
 
     const SOON_THRESHOLD_MS = 15 * 60 * 1000;
-    const MAPS = ["ALL", "HQ", "117", "213", "Elan", "BM", "VC"];
+    const MAPS = ["ALL", "HQ", "117", "213", "Sette", "Elan", "BM", "VC"];
 
     const SEED = [
       { id: "rook-snatcher", name: "Rook Snatcher", map: "HQ", hours: 4, rate: "Always" },
@@ -863,6 +864,7 @@
       { id: "blood-queen-crook", name: "Blood Queen Crook", map: "117", hours: 2, rate: "50%" },
       { id: "brutal-rex", name: "Brutal Rex", map: "117", hours: 4, rate: "Always" },
       { id: "commander-cirusgale", name: "Commander CirusGale", map: "117", hours: 1, rate: "50%" },
+      { id: "strayer", name: "Strayer", map: "Sette", hours: 1.5, rate: "30%" },
       { id: "endless-flame-draco", name: "Endless Flame Draco", map: "BM", hours: 69, rate: "Always" },
       { id: "belphegor", name: "Belphegor", map: "VC", hours: 2, rate: "50%" },
       { id: "rock-jaw", name: "Rock Jaw", map: "Elan", hours: 24, rate: "Always" },
@@ -1102,7 +1104,9 @@
       rateBox.className = "rate-box";
       const durBadge = document.createElement("span");
       durBadge.className = "rate";
-      durBadge.textContent = `${b.hours}h`;
+      durBadge.textContent = Number.isInteger(b.hours)
+        ? `${b.hours}h`
+        : `${Math.floor(b.hours)}h ${Math.round((b.hours % 1) * 60)}m`;
       const rate = document.createElement("span");
       rate.className = "rate";
       rate.textContent = b.rate;
